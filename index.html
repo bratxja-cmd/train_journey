@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нічна колія — затримки потягів</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body class="home">
+
+<div class="scene" id="scene" aria-hidden="true">
+  <div class="layer layer-back" data-depth="0.25">
+    <img src="assets/bg/back.webp" alt="">
+    <span class="glow lamp" style="left:38.1%;top:23.3%"></span>
+    <span class="glow lamp" style="left:41.7%;top:33.5%;--d:.7s"></span>
+    <span class="glow lamp" style="left:43.2%;top:38.6%;--d:1.9s"></span>
+    <span class="glow lamp" style="left:44.1%;top:42.3%;--d:3.1s"></span>
+    <span class="glow signal" style="left:48.0%;top:48.3%"></span>
+    <span class="glow signal" style="left:52.0%;top:45.5%;--d:2.4s"></span>
+    <span class="glow signal" style="left:52.0%;top:47.7%;--d:2.4s"></span>
+  </div>
+  <div class="layer layer-mid" data-depth="0.8">
+    <img src="assets/bg/mid.webp" alt="">
+  </div>
+</div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="sig-dot"></span>Нічна колія</a>
+  <span class="topbar-note">дані 7.10 — 22.11.2026</span>
+</header>
+
+<main class="hero">
+  <p class="kicker">Затримки пасажирських потягів України</p>
+  <h1 class="title">Де мій<br><em>потяг?</em></h1>
+
+  <div class="search" id="search">
+    <label class="visually-hidden" for="q">Номер потяга або станція</label>
+    <span class="search-sig" aria-hidden="true"></span>
+    <input id="q" type="search" autocomplete="off" spellcheck="false"
+           placeholder="Номер потяга або станція — напр. 43 чи Фастів"
+           role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+    <ul class="results" id="results" role="listbox" hidden></ul>
+  </div>
+
+  <p class="stats" id="stats"></p>
+</main>
+
+<script src="data/search.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/search.js"></script>
+<script src="js/extras.js"></script>
+</body>
+</html>
