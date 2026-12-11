@@ -1,0 +1,109 @@
+/* ---------- scene ---------- */
+.home { overflow: hidden; }
+.scene {
+  --ar: 2.3315; /* 2560 / 1098 */
+  position: fixed; left: 50%; top: 50%;
+  width: max(108vw, calc(108vh * var(--ar)));
+  height: max(108vh, calc(108vw / var(--ar)));
+  transform: translate(-50%, -50%);
+}
+@media (max-aspect-ratio: 1/1) {
+  /* portrait: keep the far tracks and the train in frame */
+  .scene { left: 38%; }
+}
+.layer { position: absolute; inset: 0; will-change: transform; }
+.layer img { width: 100%; height: 100%; display: block; }
+
+.glow {
+  position: absolute; width: 1.2%; aspect-ratio: 1; border-radius: 50%;
+  transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: screen;
+}
+.glow.lamp { background: radial-gradient(circle, rgba(225,236,255,.55), rgba(160,190,240,.12) 45%, transparent 70%); width: 2.2%; }
+.glow.signal { background: radial-gradient(circle, rgba(255,70,80,.9), rgba(226,50,60,.25) 40%, transparent 70%); width: 1.6%; }
+@media (prefers-reduced-motion: no-preference) {
+  .glow.lamp { animation: lamp 7s infinite var(--d, 0s); }
+  .glow.signal { animation: signal 5.5s infinite var(--d, 0s); }
+}
+@keyframes lamp { 0%, 100% { opacity: .9 } 47% { opacity: .9 } 48% { opacity: .45 } 49% { opacity: .95 } 51% { opacity: .6 } 53% { opacity: 1 } }
+@keyframes signal { 0%, 100% { opacity: 1 } 50% { opacity: .55 } }
+
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.veil {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 50% 46%, rgba(5,8,15,.72), rgba(5,8,15,.35) 60%, transparent 100%),
+    linear-gradient(to bottom, rgba(5,8,15,.65), transparent 22%, transparent 70%, rgba(5,8,15,.85));
+}
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative; z-index: 10;
+  min-height: 100svh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 90px clamp(16px, 5vw, 40px) 60px;
+  text-align: center;
+}
+.kicker {
+  margin: 0 0 22px;
+  font: 400 12px/1.4 var(--mono); letter-spacing: .2em; text-transform: uppercase;
+  color: var(--frost-dim);
+}
+.title {
+  margin: 0 0 34px;
+  font: 700 clamp(54px, 11vw, 132px)/.86 var(--display);
+  text-transform: uppercase; letter-spacing: -.01em;
+  color: var(--frost);
+  text-shadow: 0 2px 30px rgba(5,8,15,.8);
+}
+.title em {
+  font-style: normal; font-weight: 300;
+  color: transparent; -webkit-text-stroke: 1.5px var(--frost);
+}
+/* a lone red signal light beside the title */
+.title { position: relative; }
+.title::after {
+  content: ""; position: absolute; left: -.3em; top: .12em;
+  width: .11em; height: .11em; border-radius: 50%; transform: translate(-50%, -50%);
+  background: var(--signal); box-shadow: 0 0 .3em .06em var(--signal-glow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .title::after { animation: signal 5.5s infinite; }
+}
+@media (max-width: 560px) {
+  .title::after { left: -.2em; }
+}
+
+/* ---------- search ---------- */
+.search { position: relative; width: min(640px, 100%); }
+.search input {
+  width: 100%;
+  padding: 20px 22px 20px 50px;
+  background: rgba(8, 13, 24, .72);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid var(--line); border-bottom: 2px solid var(--frost);
+  border-radius: 0;
+  color: var(--frost); font: 400 18px/1.2 var(--text);
+  outline: none;
+  transition: border-color .2s, background .2s;
+}
+.search input::placeholder { color: var(--frost-dim); }
+.search input:focus { border-bottom-color: var(--signal); background: rgba(8, 13, 24, .86); }
+.search input::-webkit-search-cancel-button { filter: invert(.8); }
+.search-sig {
+  position: absolute; z-index: 1; pointer-events: none;
+  left: 21px; top: 31px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--blue); box-shadow: 0 0 10px var(--blue); transition: background .2s, box-shadow .2s;
+}
+.search:focus-within .search-sig { background: var(--signal); box-shadow: 0 0 12px 2px var(--signal-glow); }
+
+.stats {
+  margin: 28px 0 0;
+  font: 400 12.5px/1.6 var(--mono); color: var(--frost-dim); letter-spacing: .04em;
+}
+.stats span + span::before { content: "·"; margin: 0 .7em; color: var(--signal); }
+
+@media (max-width: 560px) {
+  .search input { font-size: 16px; padding: 17px 16px 17px 42px; }
+  .search-sig { left: 17px; top: 26px; }
+  .topbar-note { display: none; }
+}

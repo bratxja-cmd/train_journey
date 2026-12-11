@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Нічна колія — маршрут потяга</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/train.css">
+</head>
+<body class="train">
+
+<header class="topbar bar">
+  <a class="brand" href="index.html"><span class="sig-dot"></span><span class="brand-text">Нічна колія</span></a>
+
+  <div class="switch" id="switch">
+    <button class="switch-btn" id="switchBtn" aria-haspopup="true" aria-expanded="false">
+      <span class="switch-num" id="swNum">—</span>
+      <span class="switch-route" id="swRoute"></span>
+      <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </button>
+    <div class="switch-menu" id="switchMenu" hidden></div>
+  </div>
+
+  <div class="search mini" id="search">
+    <label class="visually-hidden" for="q">Знайти інший потяг</label>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Інший потяг або станція"
+           role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+    <ul class="results" id="results" role="listbox" hidden></ul>
+  </div>
+
+  <a class="newsearch" href="index.html" title="Новий пошук">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5"/></svg>
+    <span>Новий пошук</span>
+  </a>
+</header>
+
+<div class="layout">
+  <aside class="panel" id="panel">
+    <section class="head">
+      <p class="kicker" id="period"></p>
+      <h1><span class="num" id="num"></span><span class="route" id="route"></span></h1>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+    <section class="reasons" id="reasons"></section>
+
+    <section class="mode">
+      <div class="seg" role="tablist">
+        <button role="tab" id="modeAvg" aria-selected="true">Середнє за період</button>
+        <button role="tab" id="modeTrip" aria-selected="false">Окремий рейс</button>
+      </div>
+      <div class="trips" id="trips" hidden></div>
+      <p class="trip-note" id="tripNote" hidden></p>
+    </section>
+
+    <section class="stations-wrap">
+      <div class="stations-head"><span>Станція</span><span>Розклад</span><span id="colDelay">Затримка</span><span title="Скільки хвилин потяг набрав на ділянці від попередньої станції">+ хв</span></div>
+      <ol class="stations" id="stations"></ol>
+    </section>
+
+    <p class="foot">Затримки взято з даних моніторингу. «Прогноз» означає, що фактичного часу проходження не було і показано останній прогноз. Лінія на карті з'єднує станції напряму, а не точною колією.</p>
+  </aside>
+
+  <section class="mapwrap">
+    <div id="map" aria-label="Карта маршруту"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="data/search.js"></script>
+<script src="data/basemap.js"></script>
+<script src="js/search.js"></script>
+<script src="js/models.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/train.js"></script>
+</body>
+</html>
