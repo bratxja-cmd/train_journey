@@ -57,12 +57,14 @@ a { color: inherit; }
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border: 1px solid var(--line);
 }
-.results li { display: grid; grid-template-columns: 84px 1fr; gap: 4px 14px; padding: 11px 18px; cursor: pointer; }
+.results li { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; padding: 11px 18px; cursor: pointer; }
 .results li[aria-selected="true"], .results li:hover { background: var(--ink-2); }
 .results .num {
   grid-row: span 2; align-self: center;
-  font: 500 17px/1 var(--mono); color: var(--frost);
+  font: 500 17px/1 var(--mono); color: var(--frost); white-space: nowrap;
   border-left: 3px solid var(--blue); padding: 6px 0 6px 10px;
+  /* as wide as the longest number in the list, so the numbers never touch the route and the rows line up */
+  min-width: calc(var(--numlen, 5) * 1ch + 14px);
 }
 .results li[aria-selected="true"] .num { border-color: var(--signal); }
 .results .route { font: 500 16px/1.3 var(--text); }
@@ -78,7 +80,8 @@ a { color: inherit; }
 .results mark { background: none; color: var(--frost); text-decoration: underline 1px var(--signal); text-underline-offset: 3px; }
 
 @media (max-width: 560px) {
-  .results li { grid-template-columns: 66px 1fr; padding: 10px 14px; }
+  .results li { gap: 3px 14px; padding: 10px 14px; }
+  .results .num { font-size: 15px; }
 }
 
 /* ---------- logo signal: click turns it green for a moment ---------- */
