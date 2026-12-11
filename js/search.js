@@ -59,6 +59,7 @@
         ? `<li class="empty egg">Потяг № 404 не знайдено. Але він теж запізнюється.</li>`
         : `<li class="empty">Нічого не знайдено. Спробуйте номер потяга або іншу назву станції.</li>`;
       list.innerHTML = html;
+      list.style.setProperty('--numlen', Math.max(3, ...options.map(e => e.num.length)));
       list.hidden = false; input.setAttribute('aria-expanded', 'true');
       setActive(options.length ? 0 : -1);
     }

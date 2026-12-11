@@ -286,6 +286,7 @@
     // on a phone the whole route is too small to read: start on the first few stations instead
     if (isPhone()) showStations(shown().filter(i => D.stations[i].ll).slice(0, 5), false);
     addRouteButton();
+    if (isPhone()) addMapHandle();
     trainMarker = L.marker(D.stations[withLL[0]].ll, { icon: trainIcon(), interactive: true, keyboard: false, zIndexOffset: 1000, bubblingMouseEvents: false }).addTo(map);
     trainMarker.on('dblclick', ev => { L.DomEvent.stop(ev); toot(); });
     map.on('click', pickStation);
@@ -416,6 +417,39 @@
     new Ctl().addTo(map);
   }
 
+  // ---------- phones: a handle under the map to make it taller or shorter ----------
+  // Drag it, or tap it to switch between the default height and an almost full-screen map.
+  function addMapHandle() {
+    const wrap = document.querySelector('.mapwrap');
+    const h = document.createElement('button');
+    h.className = 'map-handle'; h.type = 'button';
+    h.setAttribute('aria-label', 'Змінити висоту карти');
+    h.innerHTML = '<i></i><span>Тягніть, щоб змінити висоту карти</span>';
+    wrap.append(h);
+    const bar = () => document.querySelector('.bar').offsetHeight;
+    const MIN = 220, max = () => innerHeight - bar() - 70, def = () => Math.round((innerHeight - bar()) * 0.68);
+    const setH = px => {
+      wrap.style.height = Math.max(MIN, Math.min(max(), px)) + 'px';
+      map.invalidateSize({ pan: false });
+    };
+    let startY = 0, startH = 0, moved = false;
+    h.addEventListener('pointerdown', ev => {
+      startY = ev.clientY; startH = wrap.offsetHeight; moved = false;
+      h.setPointerCapture(ev.pointerId); h.classList.add('drag');
+    });
+    h.addEventListener('pointermove', ev => {
+      if (!h.hasPointerCapture(ev.pointerId)) return;
+      if (Math.abs(ev.clientY - startY) > 4) moved = true;
+      if (moved) setH(startH + ev.clientY - startY);
+    });
+    h.addEventListener('pointerup', ev => {
+      h.releasePointerCapture(ev.pointerId); h.classList.remove('drag');
+      if (!moved) setH(wrap.offsetHeight < max() - 10 ? max() : def()); // a tap toggles tall / default
+    });
+    setH(def());
+    addEventListener('resize', () => setH(wrap.offsetHeight));
+  }
+
   // ---------- tapping the map ----------
   // A finger is ~40 px wide and the circles are 6–30 px, so a tap is matched to the nearest station within reach
   // (30 px from its edge on touch, 12 px with a mouse). Where two or more stations are about as close (Lviv, Kyiv),
@@ -446,7 +480,13 @@
     const ll = idx.map(i => D.stations[i].ll).filter(Boolean);
     if (!ll.length) return;
     if (ll.length === 1) { map.setView(ll[0], Math.max(map.getZoom(), 9), { animate }); return; }
-    map.fitBounds(L.latLngBounds(ll), { padding: [36, 36], maxZoom: 10, animate });
+    map.fitBounds(L.latLngBounds(ll), { paddingTopLeft: [36, 36], paddingBottomRight: [36, 36 + sheetOverlap()], maxZoom: 10, animate });
+  }
+  // how much of the map the station card covers on a phone (0 when it is closed)
+  function sheetOverlap() {
+    const sh = $('sheet'); if (!sh || !sh.classList.contains('open')) return 0;
+    const mapBottom = $('map').getBoundingClientRect().bottom;
+    return Math.max(0, Math.round(mapBottom - (innerHeight - sh.offsetHeight)));
   }
   // a selected station with its neighbours on the route (the part of the route worth seeing on a phone)
   function neighbours(i) {
@@ -512,10 +552,10 @@
     if (!pts.length) return;
     const pk = ptOf[i];
     const target = D.stations[i].ll || pts[pk].ll;
+    openCard(i);        // the card opens at once, the train is still on its way
     if (isPhone()) showStations(D.stations[i].ll ? neighbours(i) : [pk >= 0 ? pts[pk].i : i], !reduced);
     else if (!map.getBounds().pad(-0.1).contains(target)) map.panTo(target, { animate: !reduced });
     declutter();
-    openCard(i);        // the card opens at once, the train is still on its way
     moveTrainTo(pk);
   }
 
@@ -657,6 +697,7 @@
         const via = IDX.filter(e => e.id !== D.id && e.num !== D.num && e.stations.includes(name)).sort((a, b) => b.trips - a.trips).slice(0, 8);
         if (via.length) sec.push([`Також через ${name}`, via]);
       }
+      menu.style.setProperty('--numlen', Math.max(3, ...sec.flatMap(([, l]) => l.map(e => e.num.length))));
       menu.innerHTML = sec.length ? sec.map(([t, l]) => `<h4>${esc(t)}</h4>${l.map(item).join('')}`).join('')
         : '<p class="empty">Скористайтеся пошуком праворуч.</p>';
     }
