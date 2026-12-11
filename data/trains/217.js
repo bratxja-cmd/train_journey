@@ -1,0 +1,1 @@
+window.TRAIN_DATA={"id":"148|Київ-Пас.","num":"148","from":"Київ-Пас.","to":"Одеса-Головна","period":["2026-11-20","2026-11-20"],"totals":{"trips":1,"sumH":0.1,"mean":7.0,"median":7.0,"max":7,"reasons":{}},"stations":[],"trips":[{"id":1033,"date":"2026-11-20","delay":7,"max":31,"reason":null,"reasonText":null,"fc":0,"clean":false,"d":[],"f":""}]};

@@ -1,0 +1,1 @@
+window.TRAIN_DATA={"id":"12/13|Одеса-Головна","num":"12/13","from":"Одеса-Головна","to":"Львів","period":["2026-10-15","2026-10-15"],"totals":{"trips":1,"sumH":2.4,"mean":141.0,"median":141.0,"max":141,"reasons":{}},"stations":[],"trips":[{"id":500,"date":"2026-10-15","delay":141,"max":141,"reason":null,"reasonText":null,"fc":0,"clean":false,"d":[],"f":""}]};

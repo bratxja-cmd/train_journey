@@ -1,0 +1,1 @@
+window.TRAIN_DATA={"id":"643/644|Суми","num":"643/644","from":"Суми","to":"Рахів","period":["2026-10-14","2026-10-14"],"totals":{"trips":1,"sumH":0.9,"mean":55.0,"median":55.0,"max":55,"reasons":{}},"stations":[],"trips":[{"id":3257,"date":"2026-10-14","delay":55,"max":55,"reason":null,"reasonText":null,"fc":0,"clean":false,"d":[],"f":""}]};

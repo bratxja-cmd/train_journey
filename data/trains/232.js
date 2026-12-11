@@ -1,0 +1,1 @@
+window.TRAIN_DATA={"id":"841/842|Львів","num":"841/842","from":"Львів","to":"Ковель-Пас.","period":["2026-10-20","2026-10-20"],"totals":{"trips":1,"sumH":0.2,"mean":12.0,"median":12.0,"max":12,"reasons":{}},"stations":[],"trips":[{"id":4475,"date":"2026-10-20","delay":12,"max":12,"reason":null,"reasonText":null,"fc":0,"clean":false,"d":[],"f":""}]};

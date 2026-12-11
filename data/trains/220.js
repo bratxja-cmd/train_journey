@@ -1,0 +1,1 @@
+window.TRAIN_DATA={"id":"227/228|Тернопіль-Пас.","num":"227/228","from":"Тернопіль-Пас.","to":"Львів","period":["2026-11-09","2026-11-09"],"totals":{"trips":1,"sumH":3.3,"mean":198.0,"median":198.0,"max":198,"reasons":{}},"stations":[],"trips":[{"id":1306,"date":"2026-11-09","delay":198,"max":198,"reason":null,"reasonText":null,"fc":0,"clean":false,"d":[],"f":""}]};

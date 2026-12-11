@@ -1,0 +1,1 @@
+window.TRAIN_DATA={"id":"23234|Кривий Ріг","num":"23234","from":"Кривий Ріг","to":"Чернівці","period":["2026-10-22","2026-10-22"],"totals":{"trips":1,"sumH":1.4,"mean":82.0,"median":82.0,"max":82,"reasons":{}},"stations":[],"trips":[{"id":1392,"date":"2026-10-22","delay":82,"max":82,"reason":null,"reasonText":null,"fc":0,"clean":false,"d":[],"f":""}]};
