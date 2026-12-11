@@ -4,6 +4,9 @@
   const params = new URLSearchParams(location.search);
   const entry = IDX.find(e => e.id === params.get('id')); // unknown id: say so, never show another train
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // phones: narrow screen; touch: no hover, so hover tooltips would only get stuck under the finger
+  const isPhone = () => matchMedia('(max-width: 900px)').matches;
+  const noHover = matchMedia('(hover: none)').matches;
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -199,7 +202,7 @@
       $('tripNote').innerHTML = bits.join(' ');
     }
     $('colDelay').textContent = m === 'avg' && tripsWithData() > 1 ? 'Сер. затримка' : 'Затримка';
-    if (sel >= 0 && !shown().includes(sel)) { sel = -1; map && map.closePopup(); }
+    if (sel >= 0 && !shown().includes(sel)) { sel = -1; map && map.closePopup(); closeSheet(); }
     refresh();
     if (sel >= 0) openCard(sel);
   }
@@ -258,8 +261,8 @@
   }
 
   function buildMap() {
-    map = L.map('map', { zoomControl: false, attributionControl: true });
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    map = L.map('map', { zoomControl: false, attributionControl: true, maxZoom: 13 });
+    if (!isPhone()) L.control.zoom({ position: 'bottomright' }).addTo(map);
     drawBasemap(map);
 
     const withLL = D.stations.map((s, i) => i).filter(i => D.stations[i].ll);
@@ -268,8 +271,9 @@
     const maxSum = Math.max(1, ...withLL.filter(i => !isRare(i)).map(stationSumH));
     withLL.forEach(i => {
       const r = isRare(i) ? 4 : 3 + 13 * Math.sqrt(stationSumH(i) / maxSum);
-      const m = L.circleMarker(D.stations[i].ll, { radius: r, baseRadius: r, weight: 1.5, color: '#05080f', fillOpacity: .92 });
-      m.bindTooltip(esc(D.stations[i].name), { direction: 'top', offset: [0, -6], className: 'st-tip' });
+      const m = L.circleMarker(D.stations[i].ll, { radius: r, baseRadius: r, weight: 1.5, color: '#05080f', fillOpacity: .92,
+        interactive: !noHover, bubblingMouseEvents: false });
+      if (!noHover) m.bindTooltip(esc(D.stations[i].name), { direction: 'top', offset: [0, -6], className: 'st-tip' });
       m.on('click', () => selectStation(i));
       marks[i] = m;
     });
@@ -278,10 +282,13 @@
     map.setMaxBounds(area); map.options.maxBoundsViscosity = 1;
     const setMinZoom = () => map.setMinZoom(Math.max(4, map.getBoundsZoom(area, true)));
     setMinZoom(); addEventListener('resize', setMinZoom);
-    const padTL = innerWidth > 900 ? [40, 40] : [24, 24];
-    map.fitBounds(L.latLngBounds(withLL.map(i => D.stations[i].ll)), { paddingTopLeft: padTL, paddingBottomRight: [40, 70], maxZoom: 10 });
+    showWholeRoute(false);
+    // on a phone the whole route is too small to read: start on the first few stations instead
+    if (isPhone()) showStations(shown().filter(i => D.stations[i].ll).slice(0, 5), false);
+    addRouteButton();
     trainMarker = L.marker(D.stations[withLL[0]].ll, { icon: trainIcon(), interactive: true, keyboard: false, zIndexOffset: 1000, bubblingMouseEvents: false }).addTo(map);
     trainMarker.on('dblclick', ev => { L.DomEvent.stop(ev); toot(); });
+    map.on('click', pickStation);
     addSoundToggle();
   }
 
@@ -301,7 +308,7 @@
     for (let k = 1; k < pts.length; k++) {
       const ll = [pts[k - 1].ll, pts[k].ll], c = colDelta(vals[pts[k].i].d);
       const glow = L.polyline(ll, { weight: 10, opacity: .16, color: c, interactive: false, lineCap: 'round' }).addTo(map);
-      const line = L.polyline(ll, { weight: 3.5, opacity: .95, color: c, lineCap: 'round' }).addTo(map);
+      const line = L.polyline(ll, { weight: 3.5, opacity: .95, color: c, lineCap: 'round', interactive: !noHover, bubblingMouseEvents: false }).addTo(map);
       line.on('click', () => selectStation(pts[k].i));
       segs.push({ glow, line });
     }
@@ -313,16 +320,17 @@
       m.setStyle({ fillColor: colDelay(vals[i].v) });
       if (mode === 'trip') m.setRadius(isRare(i) ? 4 : m.options.baseRadius); else m.setRadius(m.options.baseRadius);
       m.addTo(map);
-      m.unbindTooltip().bindTooltip(esc(D.stations[i].name) + (mode === 'trip' && isRare(i) ? ' · поза розкладом' : ''),
+      if (!noHover) m.unbindTooltip().bindTooltip(esc(D.stations[i].name) + (mode === 'trip' && isRare(i) ? ' · поза розкладом' : ''),
         { direction: 'top', offset: [0, -6], className: 'st-tip' });
     });
     // station names on the map: the terminals on average, every station of the trip (space permitting)
     stLabels.forEach(x => x.marker.remove()); stLabels = [];
     idx.filter(i => D.stations[i].ll && (mode === 'trip' || i === first || i === last)).forEach(i => {
       const r = marks[i].getRadius(), term = i === first || i === last;
-      const marker = L.marker(D.stations[i].ll, { pane: 'stlabels', interactive: false, keyboard: false, icon: L.divIcon({
+      const marker = L.marker(D.stations[i].ll, { pane: 'stlabels', interactive: true, bubblingMouseEvents: false, keyboard: false, icon: L.divIcon({
         className: 'st-label' + (term ? ' term' : ''), html: `<span>${esc(D.stations[i].name)}</span>`,
         iconSize: [0, 0], iconAnchor: [-(r + 5), 8] }) }).addTo(map);
+      marker.on('click', () => selectStation(i));
       stLabels.push({ marker, i, term });
     });
     declutter();
@@ -408,6 +416,55 @@
     new Ctl().addTo(map);
   }
 
+  // ---------- tapping the map ----------
+  // A finger is ~40 px wide and the circles are 6–30 px, so a tap is matched to the nearest station within reach
+  // (30 px from its edge on touch, 12 px with a mouse). Where two or more stations are about as close (Lviv, Kyiv),
+  // the map first zooms in on the spot instead of guessing.
+  function pickStation(ev) {
+    const reach = noHover ? 30 : 12, p = map.latLngToContainerPoint(ev.latlng);
+    const near = shown().filter(i => marks[i] && map.hasLayer(marks[i]))
+      .map(i => ({ i, d: Math.max(0, p.distanceTo(map.latLngToContainerPoint(marks[i].getLatLng())) - marks[i].getRadius()) }))
+      .filter(c => c.d <= reach).sort((a, b) => a.d - b.d);
+    if (!near.length) return;
+    const ambiguous = near.length > 1 && near[1].d - near[0].d < 10;
+    if (ambiguous && map.getZoom() < map.getMaxZoom() - 1) {
+      map.setView(ev.latlng, Math.min(map.getZoom() + 2, map.getMaxZoom()), { animate: !reduced });
+      return;
+    }
+    selectStation(near[0].i);
+  }
+
+  // ---------- what part of the route the map shows ----------
+  function showWholeRoute(animate = true) {
+    const ll = shown().filter(i => D.stations[i].ll).map(i => D.stations[i].ll);
+    const all = ll.length ? ll : D.stations.filter(s => s.ll).map(s => s.ll);
+    if (!all.length) return;
+    const pad = isPhone() ? [20, 20] : [40, 40];
+    map.fitBounds(L.latLngBounds(all), { paddingTopLeft: pad, paddingBottomRight: [pad[0], isPhone() ? 30 : 70], maxZoom: 10, animate });
+  }
+  function showStations(idx, animate = true) {
+    const ll = idx.map(i => D.stations[i].ll).filter(Boolean);
+    if (!ll.length) return;
+    if (ll.length === 1) { map.setView(ll[0], Math.max(map.getZoom(), 9), { animate }); return; }
+    map.fitBounds(L.latLngBounds(ll), { padding: [36, 36], maxZoom: 10, animate });
+  }
+  // a selected station with its neighbours on the route (the part of the route worth seeing on a phone)
+  function neighbours(i) {
+    const idx = shown().filter(k => D.stations[k].ll), at = idx.indexOf(i);
+    if (at < 0) return [i];
+    return idx.slice(Math.max(0, at - 1), at + 2);
+  }
+  function addRouteButton() {
+    const Ctl = L.Control.extend({ options: { position: 'topright' }, onAdd() {
+      const b = L.DomUtil.create('button', 'route-btn');
+      b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Весь маршрут</span>';
+      b.title = 'Показати весь маршрут';
+      L.DomEvent.on(b, 'click', ev => { L.DomEvent.stop(ev); showWholeRoute(); });
+      return b;
+    } });
+    new Ctl().addTo(map);
+  }
+
   function stationSumH(i) { const s = D.stations[i]; return s.mean != null ? s.mean * s.n / 60 : 0; }
 
   function trainIcon() {
@@ -455,7 +512,8 @@
     if (!pts.length) return;
     const pk = ptOf[i];
     const target = D.stations[i].ll || pts[pk].ll;
-    if (!map.getBounds().pad(-0.1).contains(target)) map.panTo(target, { animate: !reduced });
+    if (isPhone()) showStations(D.stations[i].ll ? neighbours(i) : [pk >= 0 ? pts[pk].i : i], !reduced);
+    else if (!map.getBounds().pad(-0.1).contains(target)) map.panTo(target, { animate: !reduced });
     declutter();
     openCard(i);        // the card opens at once, the train is still on its way
     moveTrainTo(pk);
@@ -499,11 +557,37 @@
         <div class="brow"><span>${actualLabel}</span><div class="flaps${late ? ' late' : ''}" data-text="${esc(actual)}"></div></div>
         <div class="brow"><span>Затримка</span><div class="flaps${late ? ' late' : ''}" data-text="${esc(dl == null ? '--' : fmtBoardDelay(dl))}"></div></div>
       </div>`;
+    const content = `<p class="scope">${esc(scope)}</p>${board}${body}${note}`;
+    if (isPhone()) { openSheet(i, content); return; }
     const pop = L.popup({ className: 'st-pop', closeButton: true, offset: [0, -r - 4], autoPanPadding: [30, 30], maxWidth: 320 })
       .setLatLng(at)
-      .setContent(`<p class="scope">${esc(scope)}</p>${board}${body}${note}`)
+      .setContent(content)
       .openOn(map);
     flipBoard(pop.getElement());
+  }
+
+  // phones: the card slides up from the bottom, with buttons to step to the previous / next station
+  function openSheet(i, content) {
+    let sh = $('sheet');
+    if (!sh) {
+      sh = document.createElement('section');
+      sh.id = 'sheet'; sh.className = 'sheet st-pop'; sh.setAttribute('aria-live', 'polite');
+      document.body.append(sh);
+      sh.addEventListener('click', ev => {
+        const b = ev.target.closest('button[data-go]'); if (!b) return;
+        if (b.dataset.go === 'close') closeSheet(); else selectStation(+b.dataset.go);
+      });
+    }
+    const idx = shown(), at = idx.indexOf(i), prev = idx[at - 1], next = idx[at + 1];
+    const nav = (k, dir) => k == null ? `<button class="nav" disabled>${dir < 0 ? '‹' : '›'}</button>`
+      : `<button class="nav" data-go="${k}" title="${esc(D.stations[k].name)}">${dir < 0 ? '‹ ' + esc(D.stations[k].name) : esc(D.stations[k].name) + ' ›'}</button>`;
+    sh.innerHTML = `<div class="sheet-bar">${nav(prev, -1)}${nav(next, 1)}<button class="close" data-go="close" aria-label="Закрити">×</button></div>${content}`;
+    sh.classList.add('open'); document.body.classList.add('sheet-open');
+    flipBoard(sh);
+  }
+  function closeSheet() {
+    const sh = $('sheet'); if (sh) sh.classList.remove('open');
+    document.body.classList.remove('sheet-open');
   }
 
   // +0:43 / +1:58 / −0:04: always h:mm, so the tiles line up
@@ -545,6 +629,11 @@
       <span class="lg-bar"></span>
       <span class="lg-s"><span>0</span><span>8 хв</span><span>40+ хв</span></span>
       <span class="lg-t lg-size"><i></i><i></i><i></i>розмір кола — сумарна затримка через станцію</span>`;
+    const b = document.createElement('button');
+    b.className = 'lg-btn'; b.type = 'button'; b.textContent = 'Легенда'; b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => { const open = $('legend').classList.toggle('open'); b.setAttribute('aria-expanded', open); };
+    $('legend').after(b);
+    $('legend').onclick = () => { $('legend').classList.remove('open'); b.setAttribute('aria-expanded', 'false'); };
   }
 
   // ---------- switcher ----------
